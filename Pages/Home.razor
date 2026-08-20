@@ -1,0 +1,18 @@
+@page "/"
+@using EventEase.Components
+@using EventEase.Services
+@inject EventService Events
+
+<PageTitle>EventEase — Events</PageTitle>
+
+<section class="hero">
+    <h1>EventEase</h1>
+    <p>Discover community events, register in seconds, and track attendance — built with Blazor + Microsoft Copilot.</p>
+</section>
+
+<section class="grid">
+    @foreach (var evt in Events.GetEvents())
+    {
+        <EventCard Event="evt" Editable="false" />
+    }
+</section>

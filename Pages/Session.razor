@@ -1,0 +1,22 @@
+@page "/session"
+@using EventEase.Services
+@inject SessionState AppSession
+
+<PageTitle>Session — EventEase</PageTitle>
+
+<h1>User session</h1>
+
+@if (AppSession.Current.IsAuthenticated)
+{
+    <div class="card">
+        <p><strong>Name:</strong> @AppSession.Current.DisplayName</p>
+        <p><strong>Email:</strong> @AppSession.Current.Email</p>
+        <p><strong>Signed in (UTC):</strong> @AppSession.Current.SignedInAt.ToString("u")</p>
+        <button class="btn btn-secondary" type="button" @onclick="() => AppSession.SignOut()">End session</button>
+    </div>
+}
+else
+{
+    <p class="muted">No active session. Complete a registration to start one.</p>
+    <a class="btn" href="/register">Go to registration</a>
+}

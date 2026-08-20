@@ -1,0 +1,45 @@
+@inherits LayoutComponentBase
+@using EventEase.Services
+@inject SessionState Session
+@implements IDisposable
+
+<div class="page">
+    <header class="topbar">
+        <a class="brand" href="/">EventEase</a>
+        <nav>
+            <a href="/">Events</a>
+            <a href="/register">Register</a>
+            <a href="/attendance">Attendance</a>
+            <a href="/session">Session</a>
+        </nav>
+        <div class="session-chip">
+            @if (Session.Current.IsAuthenticated)
+            {
+                <span>@Session.Current.DisplayName</span>
+                <button type="button" class="linkish" @onclick="SignOut">Sign out</button>
+            }
+            else
+            {
+                <span class="muted">Guest</span>
+            }
+        </div>
+    </header>
+
+    <main class="content">
+        @Body
+    </main>
+
+    <footer class="footer">
+        Built with Blazor WebAssembly · Copilot-assisted EventEase project
+    </footer>
+</div>
+
+@code {
+    protected override void OnInitialized() => Session.OnChange += OnSessionChanged;
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private void SignOut() => Session.SignOut();
+
+    public void Dispose() => Session.OnChange -= OnSessionChanged;
+}

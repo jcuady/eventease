@@ -1,0 +1,115 @@
+@using EventEase.Models
+@using EventEase.Services
+@inject EventService Events
+@inject SessionState Session
+@implements IDisposable
+
+<div class="attendance">
+    <h3>Attendance Tracker</h3>
+    @if (!Session.Current.IsAuthenticated)
+    {
+        <p class="muted">Sign in via registration to mark your attendance quickly.</p>
+    }
+    else
+    {
+        <p>Session: <strong>@Session.Current.DisplayName</strong> (@Session.Current.Email)</p>
+    }
+
+    <label>
+        Event
+        <select @bind="_selectedEventId">
+            @foreach (var evt in Events.GetEvents())
+            {
+                <option value="@evt.Id">@evt.Title (@evt.Attendees.Count/@evt.Capacity)</option>
+            }
+        </select>
+    </label>
+
+    <label>
+        Attendee email
+        <input @bind="_email" @bind:event="oninput" type="email" placeholder="you@example.com" />
+    </label>
+
+    <button class="btn" type="button" @onclick="CheckIn" disabled="@(!CanCheckIn)">Mark present</button>
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <p class="@(_ok ? "ok" : "error")">@_message</p>
+    }
+
+    @if (_selected is not null)
+    {
+        <h4>Current roster</h4>
+        <ul class="roster">
+            @foreach (var person in _selected.Attendees)
+            {
+                <li>@person</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private int _selectedEventId;
+    private string _email = string.Empty;
+    private string _message = string.Empty;
+    private bool _ok;
+    private EventItem? _selected;
+
+    private bool CanCheckIn =>
+        _selectedEventId > 0 &&
+        !string.IsNullOrWhiteSpace(_email) &&
+        _email.Contains('@');
+
+    protected override void OnInitialized()
+    {
+        var first = Events.GetEvents().FirstOrDefault();
+        if (first is not null)
+        {
+            _selectedEventId = first.Id;
+        }
+
+        if (Session.Current.IsAuthenticated)
+        {
+            _email = Session.Current.Email;
+        }
+
+        RefreshSelected();
+        Session.OnChange += OnSessionChanged;
+    }
+
+    private void OnSessionChanged()
+    {
+        if (Session.Current.IsAuthenticated)
+        {
+            _email = Session.Current.Email;
+        }
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void RefreshSelected() => _selected = Events.GetById(_selectedEventId);
+
+    private void CheckIn()
+    {
+        RefreshSelected();
+        if (_selected is null)
+        {
+            _ok = false;
+            _message = "Select a valid event.";
+            return;
+        }
+
+        if (_selected.IsFull && !_selected.Attendees.Contains(_email.Trim(), StringComparer.OrdinalIgnoreCase))
+        {
+            _ok = false;
+            _message = "This event is at capacity.";
+            return;
+        }
+
+        Events.MarkAttendance(_selectedEventId, _email);
+        RefreshSelected();
+        _ok = true;
+        _message = $"{_email} marked present for {_selected.Title}.";
+    }
+
+    public void Dispose() => Session.OnChange -= OnSessionChanged;
+}

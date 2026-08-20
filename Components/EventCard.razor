@@ -1,0 +1,55 @@
+@using EventEase.Models
+
+<div class="event-card @(Event.IsFull ? "is-full" : "")">
+    <div class="event-card__header">
+        <h3>@Event.Title</h3>
+        <span class="badge">@Event.SpotsRemaining spots left</span>
+    </div>
+    <p class="muted">@Event.Description</p>
+    <ul class="meta">
+        <li><strong>When</strong> @Event.Date.ToString("ddd, MMM d yyyy")</li>
+        <li><strong>Where</strong> @Event.Location</li>
+        <li><strong>Capacity</strong> @Event.Attendees.Count / @Event.Capacity</li>
+    </ul>
+
+    @if (Editable)
+    {
+        <div class="edit-panel">
+            <h4>Edit event (two-way binding)</h4>
+            <label>
+                Title
+                <input @bind="Event.Title" @bind:event="oninput" maxlength="80" />
+            </label>
+            <label>
+                Description
+                <textarea @bind="Event.Description" @bind:event="oninput" rows="3" maxlength="400"></textarea>
+            </label>
+            <label>
+                Location
+                <input @bind="Event.Location" @bind:event="oninput" maxlength="80" />
+            </label>
+            <label>
+                Date
+                <input type="date" @bind="Event.Date" @bind:format="yyyy-MM-dd" />
+            </label>
+            <label>
+                Capacity
+                <input type="number" min="@Event.Attendees.Count" max="500" @bind="Event.Capacity" @bind:event="oninput" />
+            </label>
+            <p class="live-preview">Live preview: <strong>@Event.Title</strong> · @Event.Location · @Event.Date.ToString("MMM d")</p>
+        </div>
+    }
+
+    <div class="actions">
+        <a class="btn" href="@($"/events/{Event.Id}")">Details</a>
+        <a class="btn btn-secondary" href="@($"/register/{Event.Id}")">Register</a>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public EventItem Event { get; set; } = default!;
+
+    [Parameter]
+    public bool Editable { get; set; }
+}

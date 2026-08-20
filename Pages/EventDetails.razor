@@ -1,0 +1,73 @@
+@page "/events/{EventId:int}"
+@using EventEase.Components
+@using EventEase.Models
+@using EventEase.Services
+@inject EventService Events
+@inject NavigationManager Nav
+
+<PageTitle>Event details</PageTitle>
+
+@if (_event is null)
+{
+    <div class="not-found">
+        <h1>Event not found</h1>
+        <p>No event matches id @EventId. Check the link or return home.</p>
+        <a class="btn" href="/">Back to events</a>
+    </div>
+}
+else
+{
+    <h1>@_event.Title</h1>
+    <p class="muted">Detail route: <code>/events/@EventId</code></p>
+
+    <EventCard Event="_event" Editable="true" />
+
+    <div class="actions" style="margin-top:1rem">
+        <button class="btn" type="button" @onclick="SaveEdits">Save edits</button>
+        <a class="btn btn-secondary" href="@($"/register/{_event.Id}")">Register for this event</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_status))
+    {
+        <p class="ok">@_status</p>
+    }
+}
+
+@code {
+    [Parameter]
+    public int EventId { get; set; }
+
+    private EventItem? _event;
+    private string _status = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        _event = Events.GetById(EventId);
+        _status = string.Empty;
+
+        // Guard invalid / missing routes early (optimization + clearer UX)
+        if (_event is null && EventId <= 0)
+        {
+            Nav.NavigateTo("/");
+        }
+    }
+
+    private void SaveEdits()
+    {
+        if (_event is null) return;
+
+        if (string.IsNullOrWhiteSpace(_event.Title) || string.IsNullOrWhiteSpace(_event.Location))
+        {
+            _status = string.Empty;
+            return;
+        }
+
+        if (_event.Capacity < _event.Attendees.Count)
+        {
+            _event.Capacity = _event.Attendees.Count;
+        }
+
+        Events.UpdateEvent(_event);
+        _status = "Event updated.";
+    }
+}

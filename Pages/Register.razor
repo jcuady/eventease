@@ -1,0 +1,136 @@
+@page "/register"
+@page "/register/{EventId:int}"
+@using EventEase.Models
+@using EventEase.Services
+@inject EventService Events
+@inject SessionState Session
+@inject NavigationManager Nav
+
+<PageTitle>Register — EventEase</PageTitle>
+
+<h1>Event registration</h1>
+<p class="muted">Validated registration form with session state for the signed-in attendee.</p>
+
+<EditForm Model="_model" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-grid">
+        <label>
+            Full name
+            <InputText @bind-Value="_model.FullName" />
+            <ValidationMessage For="() => _model.FullName" />
+        </label>
+
+        <label>
+            Email
+            <InputText @bind-Value="_model.Email" />
+            <ValidationMessage For="() => _model.Email" />
+        </label>
+
+        <label>
+            Event
+            <InputSelect @bind-Value="_model.EventId">
+                <option value="0">Select an event…</option>
+                @foreach (var evt in Events.GetEvents())
+                {
+                    <option value="@evt.Id" disabled="@evt.IsFull">
+                        @evt.Title @(evt.IsFull ? "(full)" : $"({evt.SpotsRemaining} left)")
+                    </option>
+                }
+            </InputSelect>
+            <ValidationMessage For="() => _model.EventId" />
+        </label>
+
+        <label>
+            Ticket type
+            <InputSelect @bind-Value="_model.TicketType">
+                <option>General</option>
+                <option>Student</option>
+                <option>VIP</option>
+            </InputSelect>
+            <ValidationMessage For="() => _model.TicketType" />
+        </label>
+
+        <label class="checkbox">
+            <InputCheckbox @bind-Value="_model.AcceptTerms" />
+            I accept the event terms
+            <ValidationMessage For="() => _model.AcceptTerms" />
+        </label>
+    </div>
+
+    <button class="btn" type="submit">Complete registration</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(_message))
+{
+    <p class="@(_success ? "ok" : "error")">@_message</p>
+}
+
+@code {
+    [Parameter]
+    public int EventId { get; set; }
+
+    private RegistrationModel _model = new();
+    private string _message = string.Empty;
+    private bool _success;
+
+    protected override void OnParametersSet()
+    {
+        if (EventId > 0 && Events.GetById(EventId) is not null)
+        {
+            _model.EventId = EventId;
+        }
+        else if (EventId > 0)
+        {
+            // Invalid deep link — recover instead of crashing
+            _message = $"Event {EventId} was not found. Pick another event.";
+            _success = false;
+            _model.EventId = 0;
+        }
+
+        if (Session.Current.IsAuthenticated)
+        {
+            _model.FullName = Session.Current.DisplayName;
+            _model.Email = Session.Current.Email;
+        }
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        _success = false;
+        _message = "Please fix the validation errors before submitting.";
+    }
+
+    private void HandleValidSubmit()
+    {
+        var evt = Events.GetById(_model.EventId);
+        if (evt is null)
+        {
+            _success = false;
+            _message = "Selected event no longer exists.";
+            return;
+        }
+
+        if (evt.IsFull)
+        {
+            _success = false;
+            _message = "Sorry — that event is full.";
+            return;
+        }
+
+        var registered = Events.RegisterAttendee(_model.EventId, _model.Email, _model.FullName);
+        if (!registered)
+        {
+            _success = false;
+            _message = "Could not complete registration.";
+            return;
+        }
+
+        // Session state: keep the user signed in across pages
+        Session.SignIn(_model.FullName, _model.Email);
+        _success = true;
+        _message = $"You're registered for {evt.Title} ({_model.TicketType}). Session started.";
+        Nav.NavigateTo($"/events/{evt.Id}");
+    }
+}

@@ -1,0 +1,108 @@
+:root {
+  --bg: #0f1724;
+  --panel: #172033;
+  --ink: #e8eef8;
+  --muted: #93a0b5;
+  --line: #2a3750;
+  --accent: #6ea8fe;
+  --accent-2: #3dd6c6;
+  --danger: #ff7b8a;
+  --ok: #6ddea5;
+  --radius: 14px;
+  --font: "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+  background:
+    radial-gradient(900px 420px at 0% -10%, #24375f 0%, transparent 55%),
+    radial-gradient(700px 360px at 100% 0%, #1d3d3a 0%, transparent 50%),
+    var(--bg);
+}
+
+a { color: var(--accent); text-decoration: none; }
+.page { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: 1rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--line);
+  background: rgba(15, 23, 36, 0.7);
+  backdrop-filter: blur(8px);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { font-weight: 750; font-size: 1.15rem; color: var(--ink); letter-spacing: -0.02em; }
+nav { display: flex; gap: 0.9rem; flex: 1; }
+nav a { color: var(--muted); }
+nav a:hover { color: var(--ink); }
+.session-chip { display: flex; gap: 0.6rem; align-items: center; color: var(--muted); font-size: 0.9rem; }
+.linkish {
+  background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; padding: 0;
+}
+.content { flex: 1; padding: 1.5rem clamp(1rem, 4vw, 2rem) 2.5rem; max-width: 1100px; width: 100%; margin: 0 auto; }
+.footer { padding: 1rem 2rem 2rem; color: var(--muted); font-size: 0.85rem; }
+
+.hero h1 { margin: 0 0 0.4rem; font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -0.03em; }
+.hero p { color: var(--muted); max-width: 42rem; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.event-card, .card, .attendance {
+  background: rgba(23, 32, 51, 0.92);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+.event-card.is-full { opacity: 0.85; }
+.event-card__header { display: flex; justify-content: space-between; gap: 0.75rem; align-items: start; }
+.event-card h3 { margin: 0; font-size: 1.1rem; }
+.badge {
+  font-size: 0.75rem; white-space: nowrap;
+  background: rgba(61, 214, 198, 0.15); color: var(--accent-2);
+  border-radius: 999px; padding: 0.2rem 0.55rem;
+}
+.muted { color: var(--muted); }
+.meta { list-style: none; padding: 0; margin: 0.75rem 0; }
+.meta li { margin: 0.25rem 0; font-size: 0.92rem; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #071018; font-weight: 700;
+  border: 0; border-radius: 10px; padding: 0.55rem 0.9rem; cursor: pointer;
+}
+.btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.edit-panel, .form-grid, .attendance {
+  display: flex; flex-direction: column; gap: 0.65rem;
+}
+.edit-panel { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--line); }
+label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+input, textarea, select {
+  font: inherit; color: var(--ink);
+  background: #10182a; border: 1px solid var(--line);
+  border-radius: 10px; padding: 0.5rem 0.65rem;
+}
+.checkbox { flex-direction: row; align-items: center; gap: 0.5rem; }
+.live-preview { font-size: 0.85rem; color: var(--accent-2); }
+.validation-message, .validation-errors, .error { color: var(--danger); }
+.ok { color: var(--ok); }
+.roster { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+.not-found { max-width: 32rem; }
+.loading { padding: 3rem; text-align: center; color: var(--muted); }
+
+#blazor-error-ui {
+  background: #b32134; bottom: 0; box-shadow: 0 -1px 2px rgba(0,0,0,.2);
+  display: none; left: 0; padding: 0.6rem 1.25rem; position: fixed;
+  width: 100%; z-index: 1000; color: #fff;
+}
+#blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }
+.validation-summary-errors ul { margin: 0.25rem 0 0.75rem; padding-left: 1.1rem; color: var(--danger); }
